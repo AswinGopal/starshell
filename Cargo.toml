@@ -1,6 +1,6 @@
 [package]
 name = "starshell"
-version = "1.28.0"
+version = "1.28.1"
 authors = ["Starshell Contributors"]
 build = "build.rs"
 edition = "2024"

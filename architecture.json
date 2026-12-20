@@ -1,10 +1,10 @@
 {
   "project": {
     "name": "starshell",
-    "version": "1.28.0",
+    "version": "1.28.1",
     "description": "A minimal, fast shell prompt with a fixed, hand-picked set of modules, built for Linux only.",
     "license": "ISC",
-    "relationship_to_upstream": "starshell is a standalone fork of Starship (starship.rs): the source of a Starship release without what starshell does not ship, plus a short list of deliberate differences. Its version number mirrors the upstream release it was last reconciled against (currently 1.28.0); a matching number does not mean identical code, because code for modules this project does not ship is not carried. The `mould` section holds the rules that turn any upstream release into starshell's source tree, so a new release is ported by applying the mould to it and diffing the result against the repository; the maintainer runs it when a release is worth reconciling, it is not automatic. The scope rules, procedure, file map and registry of intentional differences for that reconciliation are in upstream_sync.",
+    "relationship_to_upstream": "starshell is a standalone fork of Starship (starship.rs): the source of a Starship release without what starshell does not ship, plus a short list of deliberate differences. Its version number mirrors the upstream release it was last reconciled against (currently 1.28.1); a matching number does not mean identical code, because code for modules this project does not ship is not carried. The `mould` section holds the rules that turn any upstream release into starshell's source tree, so a new release is ported by applying the mould to it and diffing the result against the repository; the maintainer runs it when a release is worth reconciling, it is not automatic. The scope rules, procedure, file map and registry of intentional differences for that reconciliation are in upstream_sync.",
     "build_command": "cargo build --release",
     "distribution": "Binary only. No install script, no OS packages, no docs site, no CI/CD pipeline, no crates.io publishing."
   },
@@ -17,8 +17,8 @@
       "what_to_compare": "A checkout (or source archive) of the target release tag, never main, so the diff matches the release notes. When several releases were skipped, read the notes of every release after the baseline, not only the latest."
     },
     "baseline": {
-      "last_reconciled_release": "1.28.0",
-      "release_date": "2026-12-06",
+      "last_reconciled_release": "1.28.1",
+      "release_date": "2026-12-19",
       "meaning": "Cargo.toml's version equals this release. Every upstream change up to and including it is either ported or listed as skipped in reconciliation_log. A change to starshell that is not a port of an upstream change must not move this number."
     },
     "scope_rules": {
@@ -40,7 +40,7 @@
     "naming_translation": {
       "rule": "Upstream names are kept wherever possible so a diff against upstream stays readable. Only these differ.",
       "map": {
-        "crate and library name": "upstream `starship` -> starshell `starshell` (Cargo [package] name; main.rs imports `starshell::...`; other files use `crate::`).",
+        "crate and library name": "upstream `starship` -> starshell `starshell` (Cargo [package] name; main.rs refers to `starshell::...` in `use` declarations and in calls; other files use `crate::`).",
         "binary name in CLI and completions": "upstream `starship` -> starshell `starshell`, in main.rs only.",
         "unchanged on purpose": "the STARSHIP_* environment variables, starship.toml, the `::STARSHIP::` placeholder in init scripts, and every identifier in modules, configs and context -- see runtime_protocol.",
         "git repo types (adopted from upstream in 1.27.0)": "GitRepo, GitRemote, Context::get_git_repo(), Context::git_repo -- identical to upstream; they replaced the earlier Repo / Remote / get_repo()."
@@ -114,7 +114,8 @@
         "src/painted.rs",
         "src/segment.rs",
         "src/utils/env.rs",
-        "src/utils/escape.rs"
+        "src/utils/escape.rs",
+        "src/utils/process.rs"
       ],
       "adapted": [
         {"file": "Cargo.toml", "divergences": ["D10"], "rules": ["P7.1"]},
@@ -355,7 +356,7 @@
       },
       {
         "id": "D16",
-        "area": "time module: jiff 0.2 names (starshell pins jiff 0.2.32; upstream 1.28.0 uses jiff 1.1.0)",
+        "area": "time module: jiff 0.2 names (starshell pins jiff 0.2.32; upstream 1.28.1 uses jiff 1.1.1)",
         "starshell": "modules/time.rs spells the zoned timestamp type `Zoned` and the conversion `to_zoned`.",
         "upstream": "`ZonedDateTime` and `to_zoned_datetime`, the names of jiff 1.x.",
         "when_porting": "Translate these two spellings in modules/time.rs only (configs/time.rs compiles against both). If a later release needs further jiff 1.x API in that file, extend P6.27-P6.28, or bump jiff under dependency_versions.when_a_bump_is_required and retire D16.",
@@ -385,31 +386,31 @@
         {
           "crate": "jiff",
           "starshell": "0.2.32",
-          "upstream_1_28_0": "1.1.0",
+          "upstream_1_28_1": "1.1.1",
           "consequence": "D16"
         },
         {
           "crate": "versions",
           "starshell": "7.0.0",
-          "upstream_1_28_0": "8.0.1",
+          "upstream_1_28_1": "8.0.1",
           "consequence": "D04"
         },
         {
           "crate": "dirs",
           "starshell": "6.0.0",
-          "upstream_1_28_0": "7.0.0",
+          "upstream_1_28_1": "7.0.0",
           "consequence": "none observed: dirs is called at three sites (dirs::config_dir in bug_report.rs, dirs::cache_dir in logger.rs, dirs::home_dir in utils/mod.rs) and all three compile against both majors"
         },
         {
           "crate": "nix",
           "starshell": "0.31.3",
-          "upstream_1_28_0": "0.32.0",
+          "upstream_1_28_1": "0.32.0",
           "consequence": "none observed: every nix:: call in the files starshell keeps is unchanged between 1.27.0 and 1.28.0 (compared by grep per file); not compiled against 0.32 either way"
         },
         {
           "crate": "parking_lot",
           "starshell": "0.12.5",
-          "upstream_1_28_0": "0.13.0",
+          "upstream_1_28_1": "0.13.0",
           "consequence": "none observed: parking_lot is used only in modules/git_status.rs and its calls are unchanged between 1.27.0 and 1.28.0; not compiled against 0.13 either way"
         }
       ],
@@ -433,7 +434,7 @@
         "cargo build --locked   # after Cargo.lock has been regenerated: proves the lock file is consistent"
       ],
       "environment": [
-        "git >= 2.45 is required: fixture_repo() clones with --ref-format=reftable. On an older git that clone fails and dozens of git-module tests fail with it (69 at 1.27.0 on git 2.43), none of them because of the code under test -- do not conclude a port is broken from such a run; upgrade git. The suite has 416 non-ignored and 22 #[ignore]d tests at 1.27.0 (informational: a sudden drop after a port means tests were lost). At 1.28.0 the counts were not measured, because that port was applied without a compiler; a static count of the built tree finds 498 `#[test]` attributes, 22 of them `#[ignore]`d, which is not comparable to a run count. Re-measure on the first real build.",
+        "git >= 2.45 is required: fixture_repo() clones with --ref-format=reftable. On an older git that clone fails and dozens of git-module tests fail with it (69 at 1.27.0 on git 2.43), none of them because of the code under test -- do not conclude a port is broken from such a run; upgrade git. The suite has 416 non-ignored and 22 #[ignore]d tests at 1.27.0 (informational: a sudden drop after a port means tests were lost). At 1.28.0 the counts were not measured, because that port was applied without a compiler; a static count of the built tree finds 498 `#[test]` attributes, 22 of them `#[ignore]`d, which is not comparable to a run count. Measured at 1.28.1 on git 2.43 with rustc 1.97.0: 457 non-ignored tests, 389 pass and 68 fail, plus 22 #[ignore]d. Every failure is a git-fixture test (git 2.43 has no `clone --ref-format=reftable`), and the failing set is contained in that of the untouched 1.28.0 tree on the same machine (456 non-ignored, 387 pass, 69 fail; shows_stashed failed only there). With a scratch HOME, `cargo test -- --ignored` passes 20 of 22; directory_in_root and read_only_test fail identically on 1.28.0 because the sandbox runs as root. Re-measure on a machine with git >= 2.45 and a non-root user.",
         "Tests marked #[ignore] (the directory tests that build real symlinks) write under $HOME. Run them with a scratch HOME: `HOME=$(mktemp -d) cargo test -- --ignored`."
       ],
       "also_check": [
@@ -555,6 +556,33 @@
           "Divergences: D03 and D05 retired (retired_divergences); D16 added; D01, D02 and D10 text updated.",
           "NOT VERIFIED: this port was applied by hand in a session without a compiler. G1 (cargo fmt/clippy/test/build), T1 and T2 were not run. G2 (residue grep) and G3 (file set) pass, and `rustfmt --edition 2024 --check` passes on the built tree. The first real build must run without --locked (Cargo.lock still pins 0.1.0 and gix 0.85.0) and then verification.commands; a compile error there means a rule is missing or wrong (mould.when_a_rule_does_not_apply).",
           "FIRST REAL RUN: `cargo clippy --all-targets --features config-schema -- -D warnings` found one leftover, an unused `use crate::utils;` in the `mod test` of src/print.rs, orphaned when P5.3 and P5.4 cut the preset tests. P8 (`cargo fix --all-targets`) removes it in a normal run; the hand port skipped P8. Removed in the re-delivered tree. A static import audit against upstream 1.28.0 found no other cut-induced leftovers, and no unreferenced test helpers."
+        ]
+      },
+      {
+        "release": "1.28.1",
+        "date": "2026-12-19",
+        "ported": [
+          {
+            "item": "security: isolate erlang/elixir probes and harden nimble parsing",
+            "files": ["context.rs"],
+            "what": "Context::exec_cmd now delegates to the new exec_cmd_in_dir(cmd, args, dir); exec_cmd_in_empty_dir runs a command in a fresh empty temporary directory so that it cannot load untrusted files from current_dir; new test exec_cmd_in_empty_dir_does_not_use_current_dir. Only upstream's erlang and elixir modules call exec_cmd_in_empty_dir, so no shipped module uses it and exec_cmd behaves as before. The nimble hardening is in an unshipped module."
+          },
+          {
+            "item": "windows: clear HANDLE_FLAG_INHERIT on starship stdio handles (#7973)",
+            "files": ["utils/process.rs (new)", "utils/mod.rs", "lib.rs", "main.rs"],
+            "what": "disable_stdio_handle_inheritance() is called right after the arguments are parsed. Its body is #[cfg(windows)], so it does nothing on Linux. utils/process.rs and lib.rs are byte-identical to upstream; the file names the `windows` crate only inside cfg(windows) code, so no dependency is added (D10). main.rs calls it as starshell::disable_stdio_handle_inheritance, which needed the widened P6.8."
+          }
+        ],
+        "skipped": [
+          {"item": "status: treat $symbol as content in conditional groups (#7960); hostname: treat $ssh_symbol as content in conditional groups (#7982)", "reason": "modules not shipped"},
+          {"item": "replace yaml-rust2 with serde-saphyr (#7945); jsonc-parser 0.34.2", "reason": "no shipped code uses them (dependency_map.not_present)"},
+          {"item": "dependency updates: serde 1.0.230, indexmap 2.15.0, which 8.0.7, rand 0.10.5, unicode-segmentation 1.14.0, jiff 1.1.1, serde_json 1.0.157, anstream 1.0.1; lock file maintenance", "reason": "requirements are not kept in step with upstream (dependency_versions.policy); the security item of the release notes names no dependency"}
+        ],
+        "other_changes": [
+          "Cargo.toml version 1.28.0 -> 1.28.1; Cargo.lock differs only in the starshell version line (dependency requirements unchanged).",
+          "Mould: P6.8 widened from `^use starship::` to `^(\\s*)(use )?starship::` so that calls into the library crate are translated as well as imports; no other rule changed and no divergence was added.",
+          "The release notes name two advisories, GHSA-m9f3-8c77-j6v5 and GHSA-2jjw-h2m9-gg6v, and attribute one security item (erlang/elixir probes, nimble parsing). The scope of the second advisory could not be confirmed from a public source; every other item of the notes is in an unshipped module, in Windows-only code or in dependencies.",
+          "dependency_versions: the upstream column is now 1.28.1 (jiff 1.1.1); versions, dirs, nix and parking_lot are unchanged upstream."
         ]
       }
     ]
@@ -1016,7 +1044,7 @@
             "with": ["        \"git_status\" => \"Symbol representing the state of the repo\","],
             "intent": "starshell's description text."
           },
-          {"id": "P6.8", "op": "regex", "div": "D08", "file": "src/main.rs", "flags": "m", "pattern": "^use starship::", "repl": "use starshell::", "intent": "The binary imports the library crate under its starshell name."},
+          {"id": "P6.8", "op": "regex", "div": "D08", "file": "src/main.rs", "flags": "m", "pattern": "^(\\s*)(use )?starship::", "repl": "\\1\\2starshell::", "intent": "The binary refers to the library crate under its starshell name, in `use` declarations and in calls (1.28.1 added the call starship::disable_stdio_handle_inheritance(), which the earlier `^use starship::` form left untranslated)."},
           {"id": "P6.9", "op": "regex", "div": "D08", "file": "src/main.rs", "pattern": "about\\s*=\\s*\"[^\"]*\"", "repl": "about=\"A minimal, fast shell prompt.\"", "count": 1, "intent": "starshell's `about` text."},
           {
             "id": "P6.10",
@@ -1289,7 +1317,12 @@
     "supported_range": "Release 1.28.0 and later. The rules and templates were derived from 1.28.0, which was ported by hand and not yet run mechanically (verified_on). Earlier releases are outside the range: the template pins gix 0.91.0, and the kept code of 1.27.0 and before uses the spellings of gix 0.85 to 0.89, so the built tree does not compile. 1.26.0 and 1.27.0 were supported by the mould as it stood before 1.28.0.",
     "verified_on": [
       {
-        "release": "1.28.0 (baseline)",
+        "release": "1.28.1 (baseline)",
+        "result": "NOT RUN as a mechanical application: upstream 1.28.0 was not available, so starshell 1.28.0 was compared directly with the upstream 1.28.1 source and the ported tree was checked against it. identical_check: 50 files are byte-identical to upstream (lib.rs again, utils/process.rs new); every adapted file differs from upstream only through its listed rules, and main.rs, context.rs and utils/mod.rs were re-diffed for residue. G2 prints nothing and G3 matches. cargo fmt --check, cargo clippy --all-targets -D warnings (default features and config-schema), cargo build --release and cargo build --locked pass; Cargo.lock differs from 1.28.0 only in the starshell version line. cargo test: see upstream_sync.verification.environment. T1 and T2 have not been run.",
+        "note": "P6.8 was widened for this release; the widened rule was not applied mechanically either."
+      },
+      {
+        "release": "1.28.0 (earlier baseline)",
         "result": "NOT RUN as a mechanical application: the tree was built by applying the rules by hand, without a compiler. The built tree passes G2 and G3 and `rustfmt --edition 2024 --check`; the identical and adapted lists of file_map were computed from it and match; Cargo.toml was written from the template. G1, T1 and T2 have not been run: run them before relying on this mould."
       },
       {
@@ -1320,7 +1353,7 @@
   "target_platform": {
     "os": "Linux only",
     "consequences": [
-      "No Windows-specific dependencies (deelevate, windows crate, winresource), build steps or files (modules/utils/directory_win.rs does not exist). #[cfg(windows)] blocks inside retained files are kept as upstream has them; they compile to nothing on Linux.",
+      "No Windows-specific dependencies (deelevate, windows crate, winresource), build steps or files (modules/utils/directory_win.rs does not exist). #[cfg(windows)] blocks inside retained files are kept as upstream has them; they compile to nothing on Linux. utils/process.rs (1.28.1) is the extreme case: its whole body is cfg(windows)-gated, so on Linux it is an empty function.",
       "nix crate is a real, load-bearing dependency: used by modules/utils/directory_nix.rs, by git_status.rs's WSL-detection path, by username.rs's user lookup, and by utils/mod.rs's read_file (non-blocking open via nix::fcntl).",
       "All shell-init scripts are still shipped regardless of OS, because shell choice is a runtime CLI argument (`starshell init <shell>`), not a compile-time platform branch -- see init_system below."
     ]
@@ -1329,10 +1362,10 @@
   "core_engine": {
     "definition": "Everything in src/ except modules/*.rs and configs/*.rs. This is the part of the codebase that changes for reasons unrelated to which modules exist: CLI behavior, config parsing, prompt assembly, formatting, git/repo discovery infrastructure.",
     "files": {
-      "main.rs":       "Binary entry point. Defines the CLI (clap-based) and dispatches it. Subcommands: prompt, module, explain, timings, time, session, init, completions, config, print-config, toggle, bug-report, statusline (the claude-code provider only), and config-schema (only built with the config-schema feature). There is no `preset` subcommand. Imports the library crate as `starshell::...`; the bin name and `about` text are starshell-specific.",
-      "lib.rs":        "Library crate root. Declares all top-level modules, invokes shadow_rs's `shadow!` macro for build metadata (PKG_VERSION, CLAP_LONG_VERSION), and exposes thread-count helpers driven by the STARSHIP_NUM_THREADS env var.",
+      "main.rs":       "Binary entry point. Defines the CLI (clap-based) and dispatches it. Subcommands: prompt, module, explain, timings, time, session, init, completions, config, print-config, toggle, bug-report, statusline (the claude-code provider only), and config-schema (only built with the config-schema feature). There is no `preset` subcommand. Imports the library crate as `starshell::...`; the bin name and `about` text are starshell-specific. Calls starshell::disable_stdio_handle_inheritance() once, right after the arguments are parsed (1.28.1; does nothing outside Windows).",
+      "lib.rs":        "Library crate root. Declares all top-level modules, invokes shadow_rs's `shadow!` macro for build metadata (PKG_VERSION, CLAP_LONG_VERSION), and exposes thread-count helpers driven by the STARSHIP_NUM_THREADS env var. Also exposes disable_stdio_handle_inheritance() (1.28.1), which forwards to utils::process and does nothing outside Windows.",
       "config.rs":     "Loads and parses starship.toml. Exposes get_custom_modules() for reading the [custom.*] table, and generic get_config()/get_module_config() lookups used throughout.",
-      "context.rs":    "The Context struct: current directory, environment snapshot, shell/target info, and the core git repo-discovery machinery (gix-based GitRepo/get_git_repo(), shared by directory.rs, custom.rs's require_repo option, and every git_* module). GitRepo records the repository's trust level (gix git_dir_trust): exec_git runs the git executable only in fully trusted repositories, exec_git_with_required_trust lets a caller accept reduced trust for fixed ref queries that cannot run repository-configured filters or hooks, and use_git_executable()/uses_reftables() decide when git_status/git_branch may shell out to git at all (at reduced trust git_status falls back to gix). Also owns the generic detect_env_vars/detect_env_vars2 mechanism used by username and python to conditionally activate based on environment variables being present -- this is unrelated to any module named 'env_var'; no such module exists in this project.",
+      "context.rs":    "The Context struct: current directory, environment snapshot, shell/target info, and the core git repo-discovery machinery (gix-based GitRepo/get_git_repo(), shared by directory.rs, custom.rs's require_repo option, and every git_* module). GitRepo records the repository's trust level (gix git_dir_trust): exec_git runs the git executable only in fully trusted repositories, exec_git_with_required_trust lets a caller accept reduced trust for fixed ref queries that cannot run repository-configured filters or hooks, and use_git_executable()/uses_reftables() decide when git_status/git_branch may shell out to git at all (at reduced trust git_status falls back to gix). Command execution: exec_cmd runs a command in current_dir through exec_cmd_in_dir(cmd, args, dir); exec_cmd_in_empty_dir (1.28.1) runs it in a fresh empty temporary directory so that the command cannot pick up files planted in the repository. No shipped module calls exec_cmd_in_empty_dir; upstream's erlang and elixir modules do. Also owns the generic detect_env_vars/detect_env_vars2 mechanism used by username and python to conditionally activate based on environment variables being present -- this is unrelated to any module named 'env_var'; no such module exists in this project.",
       "module.rs":     "Defines ALL_MODULES (the authoritative list of statically-dispatched module names) and the Module struct/segment-rendering primitives.",
       "modules/mod.rs":"Dispatches a module name to its implementation via handle(), and supplies one-line descriptions via description(). custom is dispatched dynamically by \"custom.\" prefix match, not by exact name, so it does not appear in ALL_MODULES.",
       "configs/mod.rs":"Defines FullConfig, the aggregate struct combining the root prompt config with every module's config struct. Drives starship.toml parsing and (optionally) JSON-schema generation.",
@@ -1341,7 +1374,7 @@
       "configure.rs":  "Implements `starshell config` (opening the config file in $EDITOR) and related config-editing subcommands.",
       "formatter/":    "The format-string parser and renderer. spec.pest defines the grammar; string_formatter.rs and parser.rs implement it; version.rs provides shared version-string formatting used by python (via versions crate) and time.",
       "init/":         "Shell integration. init/mod.rs unconditionally embeds every script in this directory via include_str!() and dispatches by the CompletionShell enum / Commands::Init match arms in main.rs -- see init_system.critical_invariant below.",
-      "utils/":        "utils/mod.rs: command execution (create_command, exec_cmd, mock_cmd for tests), bounded file reading (read_file: regular files only, 100 MiB cap, non-blocking open), write_file / write_file_atomic, shell escape-sequence wrapping (wrap_colorseq_for_shell, built on anstream), home_dir. utils/escape.rs: shell escaping of literal text per shell, and sanitised or visible rendering of terminal control characters in untrusted text (1.28.0). utils/env.rs: the Env wrapper over environment variables, with a HashMap mock under cfg(test). utils/serde.rs: custom serde deserializer enforcing the allowed top-level TOML key set. utils/statusline.rs: the Claude Code statusline JSON structs.",
+      "utils/":        "utils/mod.rs: command execution (create_command, exec_cmd, mock_cmd for tests), bounded file reading (read_file: regular files only, 100 MiB cap, non-blocking open), write_file / write_file_atomic, shell escape-sequence wrapping (wrap_colorseq_for_shell, built on anstream), home_dir. utils/escape.rs: shell escaping of literal text per shell, and sanitised or visible rendering of terminal control characters in untrusted text (1.28.0). utils/env.rs: the Env wrapper over environment variables, with a HashMap mock under cfg(test). utils/serde.rs: custom serde deserializer enforcing the allowed top-level TOML key set. utils/statusline.rs: the Claude Code statusline JSON structs. utils/process.rs: disable_stdio_handle_inheritance (1.28.1), which clears HANDLE_FLAG_INHERIT on the standard handles on Windows so that child processes cannot keep a shell's pipes open; its body is #[cfg(windows)], so it is a no-op on Linux.",
       "segment.rs":    "The segment primitive every module renders into: Segment::Styled { kind, style, value } or LineBreak. Kind says where the text came from -- Text (format-string literals), Untrusted (module values from outside the configuration: files, paths, the environment, command output; only styling and web links survive as controls), Verbatim (handed to the shell unescaped: custom's unsafe_no_escape output and git_status's WSL output) and Fill. 1.28.0 security fix.",
       "painted.rs":    "Paints segments for the terminal: resolves styles, stretches fills to the line width, and escapes text for the shell while preserving verbatim runs (new in 1.28.0; its tests use the proptest dev-dependency).",
       "logger.rs":     "Log level / log file setup. Log messages show terminal control characters visibly (utils::escape::visible_controls).",
@@ -1518,7 +1551,7 @@
     },
     "not_present": {
       "description": "Crates absent from Cargo.toml because nothing in this tree references them. Re-adding a module that needs one of these means re-adding the crate too.",
-      "examples": ["guess_host_triple", "home", "jsonc-parser", "notify-rust", "quick-xml", "semver", "sha1", "systemstat", "yaml-rust2", "starship-battery", "deelevate", "windows (crate)", "winresource"]
+      "examples": ["guess_host_triple", "home", "jsonc-parser", "notify-rust", "quick-xml", "semver", "sha1", "systemstat", "yaml-rust2", "starship-battery", "deelevate", "windows (crate; named only inside #[cfg(windows)] code in utils/process.rs, which does not compile on Linux)", "winresource"]
     }
   },
 
@@ -1526,7 +1559,7 @@
     "description": "Shell integration for bash, zsh, fish, elvish, nushell, tcsh, xonsh, powershell, and ion. Each shell's init snippet is a static file in src/init/, embedded into the binary at compile time.",
     "critical_invariant": "src/init/mod.rs includes every one of these files via include_str!() completely unconditionally -- there is no #[cfg] gate keyed on platform or shell choice. Shell selection happens at runtime via `starshell init <shell>`, dispatched through the CompletionShell enum and Commands::Init match arms in main.rs, not through compile-time branching. Deleting any file this module includes breaks the build on every platform, regardless of whether that shell 'belongs' to the platform you're targeting. To drop support for a shell, you must remove it from three places in lockstep: the CompletionShell enum, the relevant match arms in main.rs, and the include_str!/const declaration in init/mod.rs -- deleting only the script file is not sufficient and will not compile.",
     "files": ["starship.bash", "starship.zsh", "starship.fish", "starship.elv", "starship.nu", "starship.tcsh", "starship.xsh", "starship.lua (used for cmd.exe)", "starship.ps1", "starship.ion"],
-    "upstream_parity": "As of 1.28.0 all ten scripts are byte-identical to upstream Starship's, so a plain diff against an upstream checkout shows only genuine upstream changes."
+    "upstream_parity": "As of 1.28.1 all ten scripts are byte-identical to upstream Starship's, so a plain diff against an upstream checkout shows only genuine upstream changes."
   },
 
   "runtime_protocol": {
@@ -1537,7 +1570,7 @@
   },
 
   "cargo_toml": {
-    "package_identity": "name = starshell, version = 1.28.0 (mirrors the upstream release last reconciled -- see project.relationship_to_upstream). No documentation/homepage/repository/include/readme/categories/keywords fields -- these only matter for `cargo package`/crates.io publishing, which this project never does.",
+    "package_identity": "name = starshell, version = 1.28.1 (mirrors the upstream release last reconciled -- see project.relationship_to_upstream). No documentation/homepage/repository/include/readme/categories/keywords fields -- these only matter for `cargo package`/crates.io publishing, which this project never does.",
     "features": {
       "default": "empty -- no features enabled by default",
       "config-schema": "optional, gated on the schemars dependency; enables `starshell config-schema` to emit a JSON schema for FullConfig"

@@ -197,6 +197,8 @@ fn main() {
     };
     log::trace!("Parsed arguments: {args:#?}");
 
+    starshell::disable_stdio_handle_inheritance();
+
     match args.command {
         Commands::Init {
             shell,
